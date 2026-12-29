@@ -1,0 +1,18 @@
+{
+  "id": "br.casa.inicio",
+  "version": "0.1.0",
+  "vendor": "Casa",
+  "type": "web",
+  "main": "index.html",
+  "title": "Inicio",
+  "icon": "icon.png",
+  "largeIcon": "icon.png",
+  "bgColor": "#0a0b14",
+  "iconColor": "#463caa",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true,
+  "appCategory": ["home"],
+  "noSplashOnLaunch": true,
+  "spinnerOnLaunch": false,
+  "requiredPermissions": ["applications.launcher", "applications", "public"]
+}

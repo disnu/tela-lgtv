@@ -1,0 +1,47 @@
+# Tela inicial minimalista para LG TV
+
+Uma tela inicial própria para TVs LG com webOS e **root**, no lugar da tela da LG. Relógio grande, seus apps, clima e entradas HDMI. Sem anúncios nem recomendações.
+
+![Tela inicial](img/tela.png)
+
+## O que ela faz
+
+- Mostra os apps em uma linha, com o último app aberto separado à esquerda.
+- Segure OK em um app para mover. Setas mudam a ordem, para baixo tira da tela.
+- "Adicionar apps" coloca de volta qualquer app instalado.
+- O fundo muda com o clima da sua cidade (opcional).
+- O botão Início abre esta tela, e a TV já liga nela.
+- A tela da LG não fica carregada, o que libera uns 50 MB de memória. Ela continua instalada, como reserva.
+- Opcional: bloqueia servidores de anúncio da LG e para serviços de coleta de dados.
+
+## Como usar com o Claude
+
+1. Faça o root na TV e instale o [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel). Veja em [cani.rootmy.tv](https://cani.rootmy.tv) se o seu modelo aceita. Ative o SSH nele.
+2. Abra o Claude Code no computador, na mesma rede da TV, e peça:
+
+   > Clone este repositório e instale na minha TV LG. O IP dela é (o IP da sua TV).
+
+O Claude lê o [CLAUDE.md](CLAUDE.md), que tem o passo a passo e os cuidados.
+
+## Sem o Claude
+
+Edite o `app/config.js` (cidade, nomes das entradas, apps) e, na pasta do projeto:
+
+```sh
+tar cf - app tv | ssh root@IP_DA_TV 'rm -rf /tmp/tela && mkdir -p /tmp/tela && cd /tmp/tela && tar xf - && sh tv/instalar.sh'
+```
+
+Troque a última parte por `sh tv/instalar.sh --com-debloat` para incluir o bloqueio de anúncios.
+
+Para voltar à tela da LG: rode `tv/desfazer.sh` do mesmo jeito e reinicie a TV.
+
+## Botão "TV no HDMI" para o Windows
+
+`windhawk/tv-hdmi.wh.cpp` é um mod do [Windhawk](https://windhawk.net). Ele põe um botão ao lado do relógio do Windows: ligado, a imagem do PC vai só para a TV pelo HDMI. Desligado, volta aos monitores. O atalho é Ctrl+Alt+F12. No Windhawk, crie um mod novo, cole o código e compile.
+
+## Avisos
+
+- Testado em **um** modelo: 55NANO77SRA, webOS 10.3.2. Em outros, algo pode mudar.
+- O `instalar.sh` e o `desfazer.sh` juntam os passos feitos à mão nessa TV. Os scripts inteiros ainda não foram rodados em outra TV.
+- Root e mudanças no sistema são por sua conta e risco.
+- Projeto pessoal, sem ligação com a LG. Os logos e nomes dos apps são dos donos deles e não estão neste repositório: a tela usa os ícones que já estão na TV.

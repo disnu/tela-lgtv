@@ -1,0 +1,24 @@
+#!/bin/sh
+# Pacote 1 do debloat. Para desfazer: apague este arquivo e reinicie a TV.
+(
+  if ! grep -q ' /etc/hosts ' /proc/mounts; then
+    cp /etc/hosts /tmp/hosts && mount --bind /tmp/hosts /etc/hosts
+  fi
+  if ! grep -q 'lgtv-debloat' /etc/hosts; then
+    echo '# lgtv-debloat' >> /etc/hosts
+    for h in ad.lgsmartad.com br.ad.lgsmartad.com us.ad.lgsmartad.com \
+             info.lgsmartad.com br.info.lgsmartad.com us.info.lgsmartad.com \
+             br.rdx2.lgtvsdp.com br.ibs.lgappstv.com \
+             edge.ads.smartclip.net des.smartclip.net alphonso.tv; do
+      echo "127.0.0.1 $h" >> /etc/hosts
+      echo "::1 $h" >> /etc/hosts
+    done
+  fi
+  [ "$1" = now ] || sleep 60
+  for s in contentminer nudge com.webos.service.mycar com.webos.service.pushclient \
+           uploadd rdxd service-logger remotelogger; do
+    systemctl stop --no-block "$s.service"
+  done
+  echo "done $(date)"
+) </dev/null >/tmp/lgtv-debloat.log 2>&1 &
+exit 0

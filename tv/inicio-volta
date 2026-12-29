@@ -1,0 +1,68 @@
+#!/bin/sh
+# 1) Se a tela inicial da LG aparecer, volta para a nossa (br.casa.inicio).
+# 2) Deixa a nossa tela e as configuracoes prontas na memoria, para abrirem na hora.
+# 3) Pede para a TV nao pre-carregar a tela da LG (48 MB) nem o LG Channels (80 MB). Os dois continuam instalados.
+# 4) Ligar direto na nossa tela: fica em /var/webos-profile/override/inicio_profile.json
+# Para desfazer: apague este arquivo e o do item 4 e reinicie a TV.
+[ "$1" = vigia ] || { setsid "$0" vigia </dev/null >/dev/null 2>&1 & exit 0; }
+A=luna://com.webos.applicationManager
+CASA=br.casa.inicio; CFG=com.palm.app.settings
+APP=/media/developer/apps/usr/palm/applications/$CASA
+pede() { timeout 8 luna-send -n 1 "$A/$1" "$2" </dev/null 2>/dev/null; }
+# prepara APP ESPERA: carrega escondido se ainda nao estiver aberto e sobrar memoria
+prepara() {
+  sleep "$2"
+  m=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)
+  [ "$m" -ge 130 ] || return
+  case "$(pede running '{}')" in
+    *"\"$1\""*) ;;
+    *'"running"'*) pede launch "{\"id\":\"$1\",\"preload\":\"full\"}" ;;
+  esac
+}
+# a tela da LG ignora o pedido de fechar: encerra so o processo dela
+tiralg() {
+  for p in /proc/[0-9]*; do
+    case "$(tr '\0' ' ' <$p/cmdline 2>/dev/null)" in "/usr/bin/flutter-client -i com.webos.app.home "*) kill -TERM ${p#/proc/} ;; esac
+  done
+}
+# ao ligar, o pre-carregador da TV demora a subir: insiste ate ele aceitar
+canais() {
+  for C in com.webos.app.home com.webos.app.lgchannels; do
+    i=0; while [ $i -lt 30 ]; do
+      i=$((i + 1))
+      case "$(timeout 8 luna-send -n 1 luna://com.webos.service.preloadmanager/setPreloadPolicy "{\"application\":{\"id\":\"$C\",\"isEnabled\":false}}" </dev/null 2>/dev/null)" in *'"returnValue":true'*) break ;; esac
+      sleep 10
+    done
+    sleep 2; case "$(pede getForegroundAppInfo '{}')" in *"\"$C\""*) ;; *'"appId"'*) pede closeByAppId "{\"id\":\"$C\"}"; [ $C = com.webos.app.home ] && { sleep 3; tiralg; } ;; esac
+  done
+}
+n=0; t0=0; tc=0; tl=$(date +%s); frente=
+while :; do
+  canais >/dev/null &
+  { prepara $CASA 20; prepara $CFG 8; } >/dev/null &
+  luna-send -i $A/getAppLifeEvents '{"subscribe":true}' </dev/null 2>/dev/null | while read -r l; do
+    [ -d $APP ] || continue
+    case "$l" in
+      *'"event":"foreground"'*)
+        case "$l" in
+          *'"appId":"com.webos.app.home"'*)
+            t=$(date +%s); [ $((t - t0)) -gt 20 ] && { t0=$t; n=0; }
+            n=$((n + 1)); [ $n -gt 4 ] || pede launch "{\"id\":\"$CASA\"}" >/dev/null ;;
+          *"\"appId\":\"$CASA\""*) frente=$CASA; prepara $CFG 3 >/dev/null &
+            # ao ligar, a TV esquece o item 3: repete, no maximo uma vez por minuto
+            t=$(date +%s); [ $((t - tl)) -gt 60 ] && { tl=$t; canais >/dev/null & } ;;
+          *"\"appId\":\"$CFG\""*) ;;
+          *) frente=outro
+            id=${l#*'"appId":"'}; id=${id%%'"'*} # a nossa tela le daqui o ultimo app aberto
+            case "$id" in *hdmi*|*[!A-Za-z0-9._-]*|'') ;; *) case "$l" in *TYPE_CARD*) echo "$id" > /tmp/inicio-ultimo ;; esac ;; esac ;;
+        esac ;;
+      *'"event":"stop"'*)
+        case "$l" in
+          *"\"appId\":\"$CASA\""*) # no maximo uma vez a cada 20 s, para nao disputar memoria com o app aberto
+            t=$(date +%s); [ $((t - tc)) -gt 20 ] && { tc=$t; prepara $CASA 6 >/dev/null & } ;;
+          *"\"appId\":\"$CFG\""*) [ "$frente" = $CASA ] && prepara $CFG 1 >/dev/null & ;;
+        esac ;;
+    esac
+  done
+  sleep 5
+done
