@@ -12,7 +12,8 @@ Uma tela inicial própria para TVs LG com webOS e **root**, no lugar da tela da 
 - O fundo muda com o clima da sua cidade (opcional).
 - O botão Início abre esta tela, e a TV já liga nela.
 - A tela da LG não fica carregada, o que libera uns 50 MB de memória. Ela continua instalada, como reserva.
-- Opcional: bloqueia servidores de anúncio da LG e para serviços de coleta de dados.
+- Bloqueia servidores de anúncio da LG e para serviços de coleta de dados.
+- Instala o [YouTube sem anúncios](https://github.com/RF1705/youtube-webos-cobalt-adfree), no lugar do oficial, e o [Nuvio](https://github.com/NuvioMedia/NuvioTVSmart). São projetos de terceiros, baixados direto da página deles. No YouTube, é preciso entrar na conta de novo.
 
 ## Como usar com o Claude
 
@@ -31,9 +32,9 @@ Depois do [root](ROOT.md), edite o `app/config.js` (cidade, nomes das entradas, 
 tar cf - app tv | ssh -i "%USERPROFILE%\.ssh\lgtv" root@IP_DA_TV "rm -rf /tmp/tela && mkdir -p /tmp/tela && cd /tmp/tela && tar xf - && sh tv/instalar.sh"
 ```
 
-No Mac ou Linux, é o mesmo comando com `~/.ssh/lgtv` como chave. Troque a última parte por `sh tv/instalar.sh --com-debloat` para incluir o bloqueio de anúncios.
+No Mac ou Linux, é o mesmo comando com `~/.ssh/lgtv` como chave. Leva alguns minutos. Para deixar algo de fora, ponha depois de `instalar.sh`: `--sem-debloat`, `--sem-youtube` ou `--sem-nuvio`.
 
-Para voltar à tela da LG: rode `tv/desfazer.sh` do mesmo jeito e reinicie a TV.
+Para voltar à tela da LG: rode `tv/desfazer.sh` do mesmo jeito e reinicie a TV. Ele não mexe no YouTube nem no Nuvio: para voltar ao YouTube oficial, remova o app na TV e instale pela loja da LG.
 
 ## Botão "TV no HDMI" para o Windows
 
@@ -42,6 +43,6 @@ Para voltar à tela da LG: rode `tv/desfazer.sh` do mesmo jeito e reinicie a TV.
 ## Avisos
 
 - Testado em **um** modelo: 55NANO77SRA, webOS 10.3.2. Em outros, algo pode mudar.
-- O `instalar.sh` e o `desfazer.sh` juntam os passos feitos à mão nessa TV. Os scripts inteiros ainda não foram rodados em outra TV.
+- O `instalar.sh`, o `apps.sh` e o `desfazer.sh` juntam os passos feitos à mão nessa TV. Os scripts inteiros ainda não foram rodados em outra TV.
 - Root e mudanças no sistema são por sua conta e risco.
 - Projeto pessoal, sem ligação com a LG. Os logos e nomes dos apps são dos donos deles e não estão neste repositório: a tela usa os ícones que já estão na TV.

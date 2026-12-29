@@ -15,8 +15,15 @@ Guie a pessoa pelo [ROOT.md](ROOT.md), um passo por vez. Antes, confira em cani.
 
 1. Pergunte o IP da TV. Nunca peça senha no chat: use chave SSH. Se não houver, siga o passo 5 do ROOT.md; quem digita a senha é a pessoa.
 2. Confirme root e versão: `id`, `cat /etc/starfish-release`, e se existe `/var/lib/webosbrew`.
-3. Pergunte a cidade para o clima (só até a cidade; vai para open-meteo.com), o nome de cada HDMI e se quer o debloat. Preencha `app/config.js`.
-4. Veja o que a TV tem hoje e guarde, para poder desfazer:
+3. Pergunte a cidade para o clima (só até a cidade; vai para open-meteo.com) e o nome de cada HDMI. Preencha `app/config.js`.
+4. Diga, em uma mensagem só, o que vai ser instalado, e peça um "sim" para tudo:
+   - a tela inicial, no lugar da tela da LG;
+   - o bloqueio de anúncios e de coleta de dados da LG;
+   - o YouTube sem anúncios, que **substitui o oficial** (é preciso entrar na conta de novo);
+   - o Nuvio.
+
+   O normal é querer tudo. Se a pessoa não quiser algum, use `--sem-debloat`, `--sem-youtube` ou `--sem-nuvio`. YouTube e Nuvio são de terceiros: diga isso também.
+5. Veja o que a TV tem hoje e guarde, para poder desfazer:
    `luna-send -n 1 luna://com.webos.service.systemprofile/getProfiles '{"names":["defaultApps"]}' </dev/null`
 
 ## Instalar
@@ -25,7 +32,7 @@ Guie a pessoa pelo [ROOT.md](ROOT.md), um passo por vez. Antes, confira em cani.
 tar cf - app tv | ssh -i ~/.ssh/lgtv root@IP 'rm -rf /tmp/tela && mkdir -p /tmp/tela && cd /tmp/tela && tar xf - && sh tv/instalar.sh'
 ```
 
-Com `--com-debloat` no fim, inclui o bloqueio de anúncios. Rode em Bash ou no Prompt de Comando: o PowerShell 5 estraga o arquivo no `|`. Rodar de novo atualiza sem perder a ordem dos apps. **Não reinstale o ipk para atualizar**: isso apaga o `localStorage`, onde fica a ordem.
+Já inclui o bloqueio de anúncios, o YouTube e o Nuvio. Leva alguns minutos: dê ao comando pelo menos 10 minutos de limite. Rode em Bash ou no Prompt de Comando: o PowerShell 5 estraga o arquivo no `|`. Rodar de novo atualiza sem perder a ordem dos apps. **Não reinstale o ipk para atualizar**: isso apaga o `localStorage`, onde fica a ordem.
 
 Confira: `getForegroundAppInfo` deve dizer `br.casa.inicio`. Depois peça para a pessoa apertar Início e desligar e ligar a TV pelo controle. Se ela estiver assistindo algo, espere: não mande teclas nem troque de app.
 
@@ -37,7 +44,8 @@ Confira: `getForegroundAppInfo` deve dizer `br.casa.inicio`. Depois peça para a
 | `setDefaultApp`, categoria `home` | ajuste do sistema | Botão Início. Exige `appCategory: ["home"]` no `appinfo.json` |
 | `inicio_profile.json` | `/var/webos-profile/override/` | A TV liga direto na nossa tela |
 | `inicio-volta` | `/var/lib/webosbrew/init.d/` | Vigia: volta para a nossa tela se a da LG aparecer, deixa a nossa e as Configurações prontas, desliga o pré-carregamento da tela da LG e do LG Channels |
-| `lgtv-debloat` | `/var/lib/webosbrew/init.d/` | Opcional: anúncios e coleta de dados |
+| `lgtv-debloat` | `/var/lib/webosbrew/init.d/` | Anúncios e coleta de dados |
+| `tv/apps.sh` | roda uma vez | YouTube sem anúncios e Nuvio: última versão da página oficial, com o hash conferido |
 
 ## O que já aprendemos (webOS 10.3.2)
 
@@ -54,12 +62,14 @@ Confira: `getForegroundAppInfo` deve dizer `br.casa.inicio`. Depois peça para a
 
 ## Desfazer
 
-`sh tv/desfazer.sh` na TV e reiniciar.
+`sh tv/desfazer.sh` na TV e reiniciar. O YouTube e o Nuvio ficam: remova pela TV, se a pessoa quiser, e instale o YouTube oficial pela loja da LG.
+
+## Se um app extra falhar
+
+A tela funciona do mesmo jeito. Leia a mensagem do passo 6 e tente só ele: `sh tv/apps.sh youtube` ou `sh tv/apps.sh nuvio`. Se a TV ficar sem YouTube, instale o oficial pela loja da LG. Em algumas TVs com webOS 4, o YouTube de fábrica precisa do procedimento da página do projeto: não apague a imagem de fábrica.
 
 ## Extras, só se a pessoa pedir
 
-- Nuvio: [NuvioMedia/NuvioTVSmart](https://github.com/NuvioMedia/NuvioTVSmart). Confira o hash antes de instalar.
-- YouTube sem anúncios: [RF1705/youtube-webos-cobalt-adfree](https://github.com/RF1705/youtube-webos-cobalt-adfree), projeto de terceiros. Ele substitui o app oficial: avise e confira o hash.
 - Logos próprios: ponha o arquivo em `app/icons` e o nome em `logos` no `config.js`.
 - Windows: `windhawk/tv-hdmi.wh.cpp`. O começo do nome da TV é um ajuste do mod (`LG TV`).
 - Fundos: `ferramentas/fundos.ps1` recria as imagens, menos a `fundo-noite.jpg`.
