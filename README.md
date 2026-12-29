@@ -16,7 +16,7 @@ Uma tela inicial própria para TVs LG com webOS e **root**, no lugar da tela da 
 
 ## Como usar com o Claude
 
-1. Faça o root na TV e instale o [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel). Veja em [cani.rootmy.tv](https://cani.rootmy.tv) se o seu modelo aceita. Ative o SSH nele.
+1. Faça o root na TV e ligue o SSH: siga o **[passo a passo do root](ROOT.md)**. Nem todo modelo aceita, e **não atualize a TV antes**.
 2. Abra o Claude Code no computador, na mesma rede da TV, e peça:
 
    > Clone este repositório e instale na minha TV LG. O IP dela é (o IP da sua TV).
@@ -25,13 +25,13 @@ O Claude lê o [CLAUDE.md](CLAUDE.md), que tem o passo a passo e os cuidados.
 
 ## Sem o Claude
 
-Edite o `app/config.js` (cidade, nomes das entradas, apps) e, na pasta do projeto:
+Depois do [root](ROOT.md), edite o `app/config.js` (cidade, nomes das entradas, apps). Na pasta do projeto, use o **Prompt de Comando** do Windows (não o PowerShell, que estraga o arquivo no caminho):
 
-```sh
-tar cf - app tv | ssh root@IP_DA_TV 'rm -rf /tmp/tela && mkdir -p /tmp/tela && cd /tmp/tela && tar xf - && sh tv/instalar.sh'
+```bat
+tar cf - app tv | ssh -i "%USERPROFILE%\.ssh\lgtv" root@IP_DA_TV "rm -rf /tmp/tela && mkdir -p /tmp/tela && cd /tmp/tela && tar xf - && sh tv/instalar.sh"
 ```
 
-Troque a última parte por `sh tv/instalar.sh --com-debloat` para incluir o bloqueio de anúncios.
+No Mac ou Linux, é o mesmo comando com `~/.ssh/lgtv` como chave. Troque a última parte por `sh tv/instalar.sh --com-debloat` para incluir o bloqueio de anúncios.
 
 Para voltar à tela da LG: rode `tv/desfazer.sh` do mesmo jeito e reinicie a TV.
 

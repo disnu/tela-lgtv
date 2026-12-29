@@ -2,9 +2,18 @@
 
 Fale com a pessoa na língua dela, em termos simples. Ela pode não ser técnica.
 
+## Se a TV ainda não tem root
+
+Guie a pessoa pelo [ROOT.md](ROOT.md), um passo por vez. Antes, confira em cani.rootmy.tv e na página da ferramenta se algo mudou: isso envelhece rápido. Regras:
+
+- A primeira coisa é avisar para **não atualizar a TV**.
+- Baixe ou rode a ferramenta de root só depois de dizer qual é, de onde vem e receber um sim. Use só os repositórios oficiais do ROOT.md.
+- O pareamento na tela da TV e a senha inicial do SSH são com a pessoa.
+- Se a versão dela já foi corrigida, diga isso e pare. Não procure ferramentas de fonte desconhecida.
+
 ## Antes de mexer
 
-1. Pergunte o IP da TV. Nunca peça senha no chat: use chave SSH. Se não houver, crie uma (`ssh-keygen -t ed25519`) e peça para a pessoa autorizá-la na TV ela mesma. O caminho é `/home/root/.ssh/authorized_keys`.
+1. Pergunte o IP da TV. Nunca peça senha no chat: use chave SSH. Se não houver, siga o passo 5 do ROOT.md; quem digita a senha é a pessoa.
 2. Confirme root e versão: `id`, `cat /etc/starfish-release`, e se existe `/var/lib/webosbrew`.
 3. Pergunte a cidade para o clima (só até a cidade; vai para open-meteo.com), o nome de cada HDMI e se quer o debloat. Preencha `app/config.js`.
 4. Veja o que a TV tem hoje e guarde, para poder desfazer:
@@ -13,10 +22,10 @@ Fale com a pessoa na língua dela, em termos simples. Ela pode não ser técnica
 ## Instalar
 
 ```sh
-tar cf - app tv | ssh root@IP 'rm -rf /tmp/tela && mkdir -p /tmp/tela && cd /tmp/tela && tar xf - && sh tv/instalar.sh'
+tar cf - app tv | ssh -i ~/.ssh/lgtv root@IP 'rm -rf /tmp/tela && mkdir -p /tmp/tela && cd /tmp/tela && tar xf - && sh tv/instalar.sh'
 ```
 
-Com `--com-debloat` no fim, inclui o bloqueio de anúncios. Rodar de novo atualiza sem perder a ordem dos apps. **Não reinstale o ipk para atualizar**: isso apaga o `localStorage`, onde fica a ordem.
+Com `--com-debloat` no fim, inclui o bloqueio de anúncios. Rode em Bash ou no Prompt de Comando: o PowerShell 5 estraga o arquivo no `|`. Rodar de novo atualiza sem perder a ordem dos apps. **Não reinstale o ipk para atualizar**: isso apaga o `localStorage`, onde fica a ordem.
 
 Confira: `getForegroundAppInfo` deve dizer `br.casa.inicio`. Depois peça para a pessoa apertar Início e desligar e ligar a TV pelo controle. Se ela estiver assistindo algo, espere: não mande teclas nem troque de app.
 
