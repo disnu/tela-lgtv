@@ -71,5 +71,5 @@ A tela funciona do mesmo jeito. Leia a mensagem do passo 6 e tente só ele: `sh 
 ## Extras, só se a pessoa pedir
 
 - Logos próprios: ponha o arquivo em `app/icons` e o nome em `logos` no `config.js`.
-- Windows: `windhawk/tv-hdmi.wh.cpp`. O começo do nome da TV é um ajuste do mod (`LG TV`).
+- PC com Windows no HDMI: [tv-no-hdmi](https://github.com/disnu/tv-no-hdmi) (botão que joga a imagem para a TV) e [controle-tv-lg](https://github.com/disnu/controle-tv-lg) (controle da TV como mouse e microfone). Cada um tem as próprias instruções.
 - Fundos: `ferramentas/fundos.ps1` recria as imagens, menos a `fundo-noite.jpg`.

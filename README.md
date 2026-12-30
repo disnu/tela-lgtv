@@ -36,9 +36,14 @@ No Mac ou Linux, é o mesmo comando com `~/.ssh/lgtv` como chave. Leva alguns mi
 
 Para voltar à tela da LG: rode `tv/desfazer.sh` do mesmo jeito e reinicie a TV. Ele não mexe no YouTube nem no Nuvio: para voltar ao YouTube oficial, remova o app na TV e instale pela loja da LG.
 
-## Botão "TV no HDMI" para o Windows
+## Projetos irmãos
 
-`windhawk/tv-hdmi.wh.cpp` é um mod do [Windhawk](https://windhawk.net). Ele põe um botão ao lado do relógio do Windows: ligado, a imagem do PC vai só para a TV pelo HDMI. Desligado, volta aos monitores. O atalho é Ctrl+Alt+F12. No Windhawk, crie um mod novo, cole o código e compile.
+Opcionais, para quem liga um PC com Windows na TV:
+
+| Projeto | O que faz | Precisa de root? |
+|---|---|---|
+| [tv-no-hdmi](https://github.com/disnu/tv-no-hdmi) | Botão ao lado do relógio que joga a imagem do PC para a TV | Não |
+| [controle-tv-lg](https://github.com/disnu/controle-tv-lg) | O controle da TV vira mouse e microfone do PC | Sim |
 
 ## Avisos
 
