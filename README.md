@@ -22,7 +22,7 @@ Uma tela inicial própria para TVs LG com webOS e **root**, no lugar da tela da 
 
    > Clone este repositório e instale na minha TV LG. O IP dela é (o IP da sua TV).
 
-O Claude lê o [CLAUDE.md](CLAUDE.md), que tem o passo a passo e os cuidados.
+O Claude lê o [CLAUDE.md](CLAUDE.md), que tem o passo a passo e os cuidados. Se você liga um PC na TV, ele também oferece os [projetos irmãos](#projetos-irmãos).
 
 ## Sem o Claude
 
