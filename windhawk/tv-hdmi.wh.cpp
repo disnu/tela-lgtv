@@ -2,7 +2,7 @@
 // @id              tv-hdmi
 // @name            TV no HDMI (liga/desliga)
 // @description     Botão na barra de tarefas: ON deixa a imagem só na TV, OFF volta aos monitores
-// @version         1.0
+// @version         1.0.1
 // @author          Feito em casa
 // @include         explorer.exe
 // @architecture    x86-64
@@ -237,6 +237,7 @@ void Icone(DWORD acao, PCWSTR aviso = nullptr) {
         }
     }
     BOOL ok = Shell_NotifyIconW(acao, &d);
+    if (!ok && acao == NIM_ADD) ok = Shell_NotifyIconW(NIM_MODIFY, &d);  // a barra avisou que foi recriada, mas o icone ainda estava la
     if (acao == NIM_ADD) g_temIcone = ok;
     if (acao == NIM_DELETE) g_temIcone = false;
     if (d.hIcon) DestroyIcon(d.hIcon);
